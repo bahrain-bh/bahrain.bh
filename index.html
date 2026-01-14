@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>درجات الطالب</title>
+  <style>
+    :root {
+      /* ألوان الهوية – يمكن تعديلها بسهولة لاحقًا */
+      --brand-red: #dc2626;
+      --brand-red-light: #dc262659;
+      --background-white: #ffffff;
+      --primary-button: #e11d48;
+      --text-muted: #6b7280;
+      --border-light: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(
+        to bottom,
+        var(--brand-red) 40px,
+        var(--brand-red-light) 40px,
+        var(--background-white) 40px,
+        var(--background-white) 100%
+      );
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+    }
+
+    .header {
+      text-align: center;
+      margin-top: -59px; /* صفحة إدخال البيانات */
+      margin-bottom: 20px;
+    }
+
+    .header.result-view {
+      margin-top: -10px; /* صفحة عرض النتائج */
+    }
+
+    .title-en {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .form {
+      margin-top: 140px; /* إنزال الخانات الثلاث */
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      font-size: 15px;
+    }
+
+    button.primary {
+      width: 100%;
+      padding: 12px;
+      margin-top: 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary-button);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .info, .grades {
+      background: var(--background-white);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      margin-top: 16px;
+    }
+
+    .info div, .grades div {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 15px;
+    }
+
+    .grades div:nth-child(even) { background: #f8fafc; }
+    .grades div:last-child, .info div:last-child { border-bottom: none; }
+
+    .green { color: #16a34a; font-weight: 700; }
+    .red { color: var(--brand-red); font-weight: 700; }
+
+    #errorBox {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #fee2e2;
+      color: #7f1d1d;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .service-desc {
+      margin-top: -14px;
+      margin-bottom: 50px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #374151;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <div class="header" id="header">
+      <div class="title-en">Student Exam Results</div>
+    </div>
+
+    <div id="form" class="form">
+      <div class="service-desc">Student Exam Results for the First Semester of the Academic Year 2025-2026</div>
+      <input id="personal" placeholder="الرقم الشخصي" />
+      <input id="academic" placeholder="الرقم الأكاديمي" />
+      <input id="year" placeholder="السنة الدراسية" />
+      <button class="primary" onclick="checkData()">عرض الدرجات</button>
+      <div class="footer">Ministry of Education</div>
+    </div>
+
+    <div id="errorContainer"></div>
+
+    <div id="result" style="display:none;">
+      <div class="info">
+        <div><span>الاسم</span><span>علي مازن إسماعيل السعد</span></div>
+        <div><span>الصف</span><span>3 فيز 2</span></div>
+        <div><span>المدرسة</span><span>مدينة حمد الثانوية للبنين</span></div>
+        <div><span>الرقم الأكاديمي</span><span>20240615</span></div>
+        <div><span>المعدل الفصلي</span><span>95.7</span></div>
+        <div><span>المعدل التراكمي</span><span>95.8</span></div>
+      </div>
+
+      <div class="grades" id="grades"></div>
+
+      <button class="primary" onclick="goBack()" style="margin-top:20px;background:#374151;">رجوع</button>
+    </div>
+
+  </div>
+
+  <script>
+    const gradesData = [
+      { name: "اللغة العربية ( 3 ) (201)", score: 96 },
+      { name: "أحكام الأسرة في الإسلام (201)", score: 96 },
+      { name: "الفيزياء 2 (217)", score: 94.5 },
+      { name: "الأحياء 2 (215)", score: 90 },
+      { name: "اللغة الإنجليزية-مهارات عامة (201)", score: 98 },
+      { name: "الرياضيات (2) (253)", score: 94 },
+      { name: "الرياضيات (3) (261)", score: 93 },
+      { name: "الكيمياء 2 (211)", score: 91 },
+      { name: "ألعاب القوى (301)", score: 100 }
+    ];
+
+    function checkData() {
+      const p = document.getElementById('personal').value.trim();
+      const a = document.getElementById('academic').value.trim();
+      const y = document.getElementById('year').value.trim();
+
+      hideError();
+
+      if (!p || !a || !y) {
+        showError('Please fill in all required fields');
+        return;
+      }
+
+      if (p === '091006295' && a === '615' && y === '2024') {
+        document.getElementById('header').classList.add('result-view');
+        document.getElementById('form').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+        showGrades();
+      } else {
+        showError('There are many people using this service, please try later');
+      }
+    }
+
+    function showError(message) {
+      const box = document.createElement('div');
+      box.id = 'errorBox';
+      box.textContent = message;
+      const container = document.getElementById('errorContainer');
+      container.innerHTML = '';
+      container.appendChild(box);
+    }
+
+    function hideError() {
+      document.getElementById('errorContainer').innerHTML = '';
+    }
+
+    function showGrades() {
+      const grades = document.getElementById('grades');
+      grades.innerHTML = '';
+      gradesData.forEach(g => {
+        const div = document.createElement('div');
+        const colorClass = g.score >= 90 ? 'green' : 'red';
+        div.innerHTML = '<span>' + g.name + '</span><span class="' + colorClass + '">' + g.score + '</span>';
+        grades.appendChild(div);
+      });
+    }
+
+    function goBack() {
+      document.getElementById('header').classList.remove('result-view');
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('form').style.display = 'block';
+      hideError();
+    }
+
+    console.assert(Array.isArray(gradesData), 'gradesData يجب أن تكون مصفوفة');
+    console.assert(gradesData.length > 0, 'يجب أن تحتوي الدرجات على عناصر');
+    console.assert(gradesData.every(g => typeof g.score === 'number'), 'كل درجة يجب أن تكون رقم');
+  </script>
+</body>
+</html>
